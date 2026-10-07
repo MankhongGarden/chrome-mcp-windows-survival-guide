@@ -6,6 +6,12 @@ The official README covers the happy path. This guide covers the failure modes y
 
 > **Audience:** anyone using `chrome-mcp` with Claude Code (or any MCP client) on Windows, especially with multiple Chrome profiles or alongside Anthropic's first-party Claude for Chrome extension.
 
+> **Update 2026-10 — how I run this now.** The gotchas below still describe `chrome-mcp` as of May 2026, but I no longer use it myself. I moved to Anthropic's Claude in Chrome extension (Claude Code's `/chrome`) in late May 2026, and since 2026-10-07 the agent gets its **own dedicated Chromium**: a separate Chromium install with its own `--user-data-dir` and `--remote-debugging-port=9222` (localhost). Both `/chrome` (extension installed inside that Chromium) and [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp) (`--browserUrl http://127.0.0.1:9222`) attach to that one browser. My everyday Chrome has no agent attached at all.
+>
+> **Why:** one browser for every agent tool, and no more crossed wires: the agent driving my personal Chrome, links I clicked landing in the agent's window, or pages opened for me to look at showing up inside the agent's session. A different app icon also makes the windows easy to tell apart. Because it's a non-default data dir, the debug port works (see [Gotcha 1](#gotcha-1--chrome-136-silently-drops---remote-debugging-port-on-the-default-profile)); I just log the agent profile into the accounts it needs.
+>
+> **Setup notes:** a small launcher starts Chromium with those flags (and quotes `--profile-directory="Profile 1"` correctly, since unquoted spaces break the argument). Chromium builds from winget don't auto-update, so the launcher runs `winget upgrade` first when Chromium isn't already open. Native Messaging hosts for Chromium are registered under `HKCU\Software\Chromium\NativeMessagingHosts`, not the Google Chrome key. Start Chromium before the MCP client, or `chrome-devtools-mcp` has nothing to attach to.
+
 ---
 
 ## Table of contents
@@ -106,7 +112,7 @@ If you still need CDP attach mode for a specific tool that can't speak MCP:
 "chrome.exe" --remote-debugging-port=9222 --user-data-dir="D:\chrome-cdp-profile"
 ```
 
-This works because the security rule only applies to the *default* profile dir. But you lose your logged-in sessions — defeating the point. The extension model wins.
+This works because the security rule only applies to the *default* profile dir. The trade-off: that profile starts empty, so you sign in to the accounts the agent needs there instead of reusing your everyday sessions. In May 2026 I treated that as a dealbreaker and went with the extension model; since October 2026 a dedicated agent browser is exactly how I run things (see the update note at the top).
 
 ---
 
